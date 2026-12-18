@@ -13,7 +13,23 @@ public record AppProperties(
         int cacheTtlSeconds,
         int cacheMaxEntries,
         int freeDailyQuota,
-        boolean allowPlanHeader) {
+        boolean allowPlanHeader,
+        Ollama ollama) {
+
+    /** Local Ollama vision model settings (OCR_PROVIDER=ollama). */
+    public record Ollama(String baseUrl, String model, int timeoutSeconds, String keepAlive) {
+        public Ollama {
+            if (baseUrl == null || baseUrl.isBlank()) baseUrl = "http://localhost:11434";
+            if (model == null || model.isBlank()) model = "qwen3-vl:4b";
+            if (timeoutSeconds <= 0) timeoutSeconds = 180;
+            if (keepAlive == null || keepAlive.isBlank()) keepAlive = "10m";
+            baseUrl = baseUrl.replaceAll("/+$", "");
+        }
+    }
+
+    public AppProperties {
+        if (ollama == null) ollama = new Ollama(null, null, 0, null);
+    }
 
     public static final long MAX_UPLOAD_BYTES = 8L * 1024 * 1024;
 

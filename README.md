@@ -27,6 +27,7 @@ BillToSheet/
 │       ├── ocr/ReceiptData.java          typed Thai receipt schema (records)
 │       ├── ocr/ReceiptNormalizer.java    loose provider JSON -> ReceiptData
 │       ├── ocr/MockOcrProvider.java      mock provider
+│       ├── ocr/OllamaOcrProvider.java    local vision model via Ollama
 │       ├── validation/ReceiptValidator.java
 │       └── export/                       CsvExporter, XlsxExporter, ItemColumns
 │   ├── src/main/resources/application.yml
@@ -115,7 +116,7 @@ Settings live in `backend/src/main/resources/application.yml` under `billtosheet
 | ------------ | ------- | ----- |
 | `PORT` | `8787` | |
 | `CORS_ORIGINS` | *(empty)* | Comma-separated. **Set to `chrome-extension://<your-extension-id>` in production.** Empty (outside the `prod` profile) allows any `chrome-extension://` origin and localhost. |
-| `OCR_PROVIDER` | `mock` | Unknown values fall back to `mock`. |
+| `OCR_PROVIDER` | `mock` | `mock` or `ollama` (see "Local OCR with Ollama"). Unknown values fall back to `mock`. |
 | `MOCK_SCENARIO` | `ok` | `ok`, `mismatch` (sub_total warning) or `multipage` ("1 of 2" warning). |
 | `CACHE_TTL_SECONDS` | `3600` | OCR cache lifetime. |
 | `CACHE_MAX_ENTRIES` | `500` | LRU size. |
@@ -203,6 +204,44 @@ public class MyVisionProvider implements OcrProvider {
 3. Set `OCR_PROVIDER=my-provider`.
 
 `ReceiptNormalizer` turns loose output such as `"1,234.50"` into `1234.5` and fills missing parts, so the typed schema (`vendor`, `document`, `customer`, `items`, `summary`, `page`) always holds. Convert Buddhist Era years (e.g. 2569) to Gregorian `yyyy-MM-dd` in the provider.
+
+### Local OCR with Ollama (data stays on your machine)
+
+`OCR_PROVIDER=ollama` sends the image to a vision model running locally in [Ollama](https://ollama.com). Nothing leaves your computer. The model gets the receipt JSON Schema through Ollama structured outputs, so it answers with JSON matching `vendor`, `document`, `customer`, `items`, `summary`, `page` plus `raw_text`.
+
+**Model size.** Pick by free GPU memory (VRAM):
+
+| Model | Download | Fits |
+| ----- | -------- | ---- |
+| `qwen3-vl:4b` (default) | 3.3 GB | 6 GB GPUs such as a GTX 1660. Close heavy apps (IntelliJ, many Chrome tabs) while it runs. |
+| `qwen3-vl:8b` | 6.1 GB | 8 GB+ free VRAM. More accurate on dense Thai text. |
+| `qwen3-vl:2b` | 1.9 GB | Very low memory; noticeably less accurate. |
+
+Setup on Windows (Ollama 0.12.7+):
+
+```powershell
+# 1. Install Ollama
+winget install Ollama.Ollama
+
+# 2. Optional: keep models on D: (C: has less space). Set once, then restart Ollama.
+setx OLLAMA_MODELS "D:\ollama\models"
+
+# 3. Download the model
+ollama pull qwen3-vl:4b
+
+# 4. Run the backend with the local provider
+cd D:\PROJECT\BillToSheet\backend
+$env:OCR_PROVIDER="ollama"; .\mvnw.cmd spring-boot:run
+```
+
+| Env variable | Default | Notes |
+| ------------ | ------- | ----- |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | |
+| `OLLAMA_MODEL` | `qwen3-vl:4b` | Part of the cache key, so switching models never serves stale results. |
+| `OLLAMA_TIMEOUT_SECONDS` | `180` | The extension waits up to 180 s too. Keep the popup open while it reads. |
+| `OLLAMA_KEEP_ALIVE` | `10m` | How long the model stays loaded after a request. |
+
+The first request after start-up is slow while the model loads into memory. If Ollama is not running, the API answers `502 OCR_FAILED` and the backend log says `Cannot reach Ollama`.
 
 ### Validation (`validateReceipt`)
 

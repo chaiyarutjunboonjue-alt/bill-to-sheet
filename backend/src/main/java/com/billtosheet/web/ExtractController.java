@@ -107,7 +107,7 @@ public class ExtractController {
 
         String hash = OcrCacheService.sha256(bytes);
         OcrProvider provider = ocr.activeProvider();
-        String key = OcrCacheService.key(hash, provider.name());
+        String key = OcrCacheService.key(hash, provider.cacheTag());
 
         // Free tier: quota is consumed only when OCR actually runs (cache miss).
         QuotaStatus quota = null;

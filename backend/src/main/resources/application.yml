@@ -19,7 +19,8 @@ billtosheet:
   # Comma-separated exact origins, e.g. chrome-extension://abcdefghijklmnopabcdefghijklmnop
   # Empty = dev mode: any chrome-extension:// origin and localhost are allowed (never in prod profile).
   cors-origins: ${CORS_ORIGINS:}
-  # OCR provider: "mock" (default). Unknown names fall back to mock.
+  # OCR provider: "mock" (default) or "ollama" (local vision model, data never leaves the machine).
+  # Unknown names fall back to mock.
   ocr-provider: ${OCR_PROVIDER:mock}
   # Mock scenario: ok | mismatch | multipage
   mock-scenario: ${MOCK_SCENARIO:ok}
@@ -28,6 +29,13 @@ billtosheet:
   free-daily-quota: ${FREE_DAILY_QUOTA:20}
   # MVP ONLY: honour the x-plan request header. Forced off by the "prod" profile.
   allow-plan-header: ${ALLOW_PLAN_HEADER:true}
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    # qwen3-vl:4b (~3.3 GB) fits a 6 GB GPU. Use qwen3-vl:8b (~6.1 GB) with 8 GB+ free VRAM for better accuracy.
+    model: ${OLLAMA_MODEL:qwen3-vl:4b}
+    timeout-seconds: ${OLLAMA_TIMEOUT_SECONDS:180}
+    # How long Ollama keeps the model loaded in memory after a request.
+    keep-alive: ${OLLAMA_KEEP_ALIVE:10m}
 
 ---
 spring:
