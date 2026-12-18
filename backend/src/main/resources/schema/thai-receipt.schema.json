@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://billtosheet.local/schemas/thai-receipt.json",
+  "title": "ThaiReceipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "vendor",
+    "document",
+    "customer",
+    "items",
+    "summary",
+    "page"
+  ],
+  "properties": {
+    "vendor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "tax_id",
+        "branch",
+        "address"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tax_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "customer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "tax_id",
+        "branch",
+        "address"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tax_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "receipt_no",
+        "issue_date",
+        "currency"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "receipt",
+            "tax_invoice",
+            "receipt_tax_invoice",
+            "invoice",
+            "abbreviated_tax_invoice",
+            "unknown"
+          ]
+        },
+        "receipt_no": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issue_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "reference_no": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "line_no",
+          "description",
+          "quantity",
+          "unit_price",
+          "pre_tax_amount"
+        ],
+        "properties": {
+          "line_no": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_price": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "pre_tax_amount": {
+            "type": "number"
+          },
+          "vat_rate": {
+            "type": "number"
+          },
+          "vat_amount": {
+            "type": "number"
+          },
+          "total_amount": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sub_total",
+        "vat_amount",
+        "grand_total"
+      ],
+      "properties": {
+        "sub_total": {
+          "type": "number"
+        },
+        "discount_total": {
+          "type": "number"
+        },
+        "vat_rate": {
+          "type": "number"
+        },
+        "vat_amount": {
+          "type": "number"
+        },
+        "grand_total": {
+          "type": "number"
+        },
+        "withholding_tax": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "amount_in_words": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "total"
+      ],
+      "properties": {
+        "current": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

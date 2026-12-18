@@ -1,0 +1,28 @@
+{
+  "name": "billtosheet-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BillToSheet Chrome Extension (MV3): paste a receipt image, get text / CSV / XLSX",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.5.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "chrome-types": "^0.1.470",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.0"
+  }
+}
